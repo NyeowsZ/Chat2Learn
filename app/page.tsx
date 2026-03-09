@@ -1,65 +1,122 @@
-import Image from "next/image";
+"use client";
+
+import getTogetherResponse from "./api";
+import { useState } from "react";
 
 export default function Home() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
+
+  const [prompt, setPrompt] = useState("");
+  const [response, setResponse] = useState("");
+
+  const send = async () => {
+    setIsLoading(true);
+
+    try {
+      const response = await getTogetherResponse(prompt);
+      setResponse(response);
+      setIsError(false);
+    } catch (e) {
+      console.log(e);
+      setIsError(true);
+      setResponse("");
+    }
+
+    setIsLoading(false);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="flex flex-col justify-center items-center m-10">
+      <div className="py-5 px-10 rounded-xl flex flex-col gap-5">
+        <h1 className="text-2xl font-bold">LLM API</h1>
+        <div className="flex items-center gap-2">
+          <label className="font-semibold">Prompt</label>
+          <div>
+            <input
+              type="text"
+              placeholder="Enter your prompt..."
+              id="prompt"
+              className="px-5 py-2 rounded-l-xl border border-neutral-300"
+              onChange={(e) => setPrompt(e.target.value)}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button
+              onClick={send}
+              className="px-5 py-2 rounded-r-xl bg-blue-500 border border-blue-500 text-white font-semibold hover:bg-blue-400 active:bg-blue-700 cursor-pointer"
+            >
+              Send
+            </button>
+          </div>
         </div>
-      </main>
+        <div className="flex items-center gap-2">
+          {isLoading ? (
+            <span className="block border-3 border-white border-t-green-500 border-r-green-500 size-5 rounded-full animate-spin ease-in-out"></span>
+          ) : isError ? (
+            <svg
+              className="size-6"
+              fill="#c51b1b"
+              viewBox="0 0 32 32"
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              stroke="#c51b1b"
+            >
+              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+              <g
+                id="SVGRepo_tracerCarrier"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></g>
+              <g id="SVGRepo_iconCarrier">
+                {" "}
+                <title>cancel</title>{" "}
+                <path d="M10.771 8.518c-1.144 0.215-2.83 2.171-2.086 2.915l4.573 4.571-4.573 4.571c-0.915 0.915 1.829 3.656 2.744 2.742l4.573-4.571 4.573 4.571c0.915 0.915 3.658-1.829 2.744-2.742l-4.573-4.571 4.573-4.571c0.915-0.915-1.829-3.656-2.744-2.742l-4.573 4.571-4.573-4.571c-0.173-0.171-0.394-0.223-0.657-0.173v0zM16 1c-8.285 0-15 6.716-15 15s6.715 15 15 15 15-6.716 15-15-6.715-15-15-15zM16 4.75c6.213 0 11.25 5.037 11.25 11.25s-5.037 11.25-11.25 11.25-11.25-5.037-11.25-11.25c0.001-6.213 5.037-11.25 11.25-11.25z"></path>{" "}
+              </g>
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="size-6"
+            >
+              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+              <g
+                id="SVGRepo_tracerCarrier"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></g>
+              <g id="SVGRepo_iconCarrier">
+                {" "}
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="#00c950"
+                  stroke-width="2.5"
+                ></circle>{" "}
+                <path
+                  d="M8.5 12.5L10.5 14.5L15.5 9.5"
+                  stroke="#00c950"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>{" "}
+              </g>
+            </svg>
+          )}
+
+          {isLoading
+            ? "Sending..."
+            : isError
+              ? "Something went wrong"
+              : "Ready to send"}
+        </div>
+        {response ? (
+          response
+        ) : (
+          <p className="text-neutral-500">Response will be here</p>
+        )}
+      </div>
     </div>
   );
 }
